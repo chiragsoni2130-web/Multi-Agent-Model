@@ -1,0 +1,42 @@
+@baseUrl = http://localhost:5003
+
+### Send a message to the manager
+POST {{baseUrl}}/chat
+Content-Type: application/json
+
+{
+  "message": "Hello manager"
+}
+
+### Empty message (should be 400)
+POST {{baseUrl}}/chat
+Content-Type: application/json
+
+{
+  "message": ""
+}
+
+### Spaces only (should be 400)
+POST {{baseUrl}}/chat
+Content-Type: application/json
+
+{
+  "message": "   "
+}
+
+### Missing message (should be 400)
+POST {{baseUrl}}/chat
+Content-Type: application/json
+
+{}
+
+### Message is a number (should be 400)
+POST {{baseUrl}}/chat
+Content-Type: application/json
+
+{
+  "message": 123
+}
+
+### Get chat history
+GET {{baseUrl}}/chat

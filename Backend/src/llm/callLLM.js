@@ -3,6 +3,42 @@ async function mockReply(prompt) {
   return `Mock reply: I received "${prompt}"`
 }
 
+// Calls the real Groq API
+async function realReply(prompt, systemPrompt) {
+  const apiKey = process.env.GROQ_API_KEY
+  const model = process.env.LLM_MODEL
+
+  if (!apiKey || !model) {
+    throw new Error('GROQ_API_KEY and LLM_MODEL must be set in .env')
+  }
+
+  // Build the conversation: optional system message, then the user's prompt
+  const messages = []
+  if (systemPrompt) {
+    messages.push({ role: 'system', content: systemPrompt })
+  }
+  messages.push({ role: 'user', content: prompt })
+
+  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({ model, messages }),
+    signal: AbortSignal.timeout(30000)
+  })
+
+  // Stop here if Groq returned an error
+  if (!response.ok) {
+    const errorText = await response.text()
+    throw new Error(`Groq API error ${response.status}: ${errorText}`)
+  }
+
+  const data = await response.json()
+  return data.choices[0].message.content
+}
+
 async function callLLM(prompt, systemPrompt = '') {
   // Read the mode from .env, and default to mock if it's missing
   const mode = process.env.LLM_MODE || 'mock'
@@ -12,7 +48,7 @@ async function callLLM(prompt, systemPrompt = '') {
   }
 
   if (mode === 'real') {
-    throw new Error('Real LLM mode is not implemented yet')
+    return realReply(prompt, systemPrompt)
   }
 
   throw new Error(`Unknown LLM_MODE: ${mode}`)

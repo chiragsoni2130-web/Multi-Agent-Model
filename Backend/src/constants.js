@@ -17,3 +17,9 @@ export const ROLE = {
   MANAGER: 'manager',
   WORKER: 'worker'
 }
+
+// Add sender names
+export const SENDER = {
+  USER: 'user',
+  MANAGER: 'manager'
+}
