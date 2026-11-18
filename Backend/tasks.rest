@@ -1,0 +1,46 @@
+@baseUrl = http://localhost:5003
+
+### Get all tasks
+GET {{baseUrl}}/tasks
+
+### Create a valid task
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Write a summary"
+}
+
+### Empty title (should be 400)
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": ""
+}
+
+### Spaces only (should be 400)
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "   "
+}
+
+### Missing title (should be 400)
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{}
+
+### Title is a number (should be 400)
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": 123
+}
+
+### No body at all (should be 400)
+POST {{baseUrl}}/tasks
+Content-Type: application/json
