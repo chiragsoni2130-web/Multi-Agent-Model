@@ -1,3 +1,8 @@
+import { WORKER_PHRASE } from '../constants.js'
+
+// Pause for a number of milliseconds without blocking the server
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
 // Fake reply used while building, so no API requests are sent
 async function mockReply(prompt, systemPrompt = '') {
   if (systemPrompt.includes('subtasks')) {
@@ -10,6 +15,25 @@ async function mockReply(prompt, systemPrompt = '') {
     }
     return JSON.stringify(fake)
   }
+
+  // Worker request: the system prompt contains the shared worker phrase
+  if (systemPrompt.includes(WORKER_PHRASE)) {
+    // Wait a random 1-3 seconds, like a real LLM call
+    await sleep(1000 + Math.floor(Math.random() * 2000))
+
+    // Forced failure for testing: put [fail] in a task title
+    if (prompt.includes('[fail]')) {
+      throw new Error('Mock worker failure')
+    }
+
+    // Find the line of the prompt that holds this worker's assignment
+    const assignmentLine = prompt
+      .split('\n')
+      .find((line) => line.startsWith('Your assignment:')) ?? 'Your assignment: unknown'
+
+    return `Mock result. ${assignmentLine}`
+  }
+
   return `Mock reply: I received "${prompt}"`
 }
 

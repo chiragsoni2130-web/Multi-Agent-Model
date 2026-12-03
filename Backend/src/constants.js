@@ -29,3 +29,5 @@ export const SPECIALTY = {
   WRITER: 'writer',
   CODER: 'coder'
 }
+
+export const WORKER_PHRASE = 'team member in a small office'
