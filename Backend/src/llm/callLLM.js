@@ -1,5 +1,15 @@
 // Fake reply used while building, so no API requests are sent
-async function mockReply(prompt) {
+async function mockReply(prompt, systemPrompt = '') {
+  if (systemPrompt.includes('subtasks')) {
+    const fake = {
+      subtasks: [
+        { title: 'Research the topic', description: 'Collect the key facts', specialty: 'researcher' },
+        { title: 'Write about the topic', description: 'Make documentation', specialty: 'writer' },
+        { title: 'Write the code', description: 'make error free and production ready code', specialty: 'coder' }
+      ]
+    }
+    return JSON.stringify(fake)
+  }
   return `Mock reply: I received "${prompt}"`
 }
 
@@ -44,7 +54,7 @@ async function callLLM(prompt, systemPrompt = '') {
   const mode = process.env.LLM_MODE || 'mock'
 
   if (mode === 'mock') {
-    return mockReply(prompt)
+    return mockReply(prompt, systemPrompt)
   }
 
   if (mode === 'real') {

@@ -35,6 +35,7 @@ model Task {
   parentId     Int?
   parent       Task?    @relation("TaskSubtasks", fields: [parentId], references: [id])
   subtasks     Task[]   @relation("TaskSubtasks")
+  specialty    String?
 }
 
 model Message {

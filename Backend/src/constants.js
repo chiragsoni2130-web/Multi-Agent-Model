@@ -23,3 +23,9 @@ export const SENDER = {
   USER: 'user',
   MANAGER: 'manager'
 }
+
+export const SPECIALTY = {
+  RESEARCHER: 'researcher',
+  WRITER: 'writer',
+  CODER: 'coder'
+}
