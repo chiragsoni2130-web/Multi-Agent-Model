@@ -1,8 +1,9 @@
 import prisma from '../prismaClient.js'
 import callLLM from '../llm/callLLM.js'
-import { TASK_STATUS, AGENT_STATUS, MAX_RETRIES, RETRY_BASE_DELAY_MS } from '../constants.js'
+import { TASK_STATUS, AGENT_STATUS, MAX_RETRIES, RETRY_BASE_DELAY_MS, TASK_TIMEOUT_MS } from '../constants.js'
 import { getWorkerPrompt, buildTaskPrompt } from './workerPrompts.js'
 import { transitionTask } from './taskQueue.js'
+import { withTimeout } from './withTimeout.js'
 
 export async function runTask(task, agent) {
   try {
@@ -23,7 +24,7 @@ export async function runTask(task, agent) {
     const prompt = buildTaskPrompt(task, parentTitle)
     const systemPrompt = getWorkerPrompt(agent.specialty)
 
-    const result = await callLLM(prompt, systemPrompt)
+    const result = await withTimeout(callLLM(prompt, systemPrompt), TASK_TIMEOUT_MS)
 
     // Mark task as completed and save the result
     await transitionTask(

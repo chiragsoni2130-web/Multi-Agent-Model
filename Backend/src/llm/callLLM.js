@@ -26,6 +26,11 @@ async function mockReply(prompt, systemPrompt = '') {
       throw new Error('Mock worker failure')
     }
 
+    // Forced hang for testing: the promise never settles
+    if (prompt.includes('[hang]')) {
+      await new Promise(() => { })
+    }
+
     // Find the line of the prompt that holds this worker's assignment
     const assignmentLine = prompt
       .split('\n')
