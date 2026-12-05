@@ -4,6 +4,7 @@ import { TASK_STATUS, AGENT_STATUS, MAX_RETRIES, RETRY_BASE_DELAY_MS, TASK_TIMEO
 import { getWorkerPrompt, buildTaskPrompt } from './workerPrompts.js'
 import { transitionTask } from './taskQueue.js'
 import { withTimeout } from './withTimeout.js'
+import { verifyResult } from './manager.js'
 
 export async function runTask(task, agent) {
   try {
@@ -25,6 +26,12 @@ export async function runTask(task, agent) {
     const systemPrompt = getWorkerPrompt(agent.specialty)
 
     const result = await withTimeout(callLLM(prompt, systemPrompt), TASK_TIMEOUT_MS)
+
+    const verdict = await withTimeout(verifyResult(task, result, parentTitle), TASK_TIMEOUT_MS)
+
+    if (!verdict.approved) {
+      throw new Error(`Rejected by manager: ${verdict.reason}`)
+    }
 
     // Mark task as completed and save the result
     await transitionTask(

@@ -1,4 +1,4 @@
-import { WORKER_PHRASE } from '../constants.js'
+import { VERIFY_PHRASE, WORKER_PHRASE } from '../constants.js'
 
 // Pause for a number of milliseconds without blocking the server
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -37,6 +37,12 @@ async function mockReply(prompt, systemPrompt = '') {
       .find((line) => line.startsWith('Your assignment:')) ?? 'Your assignment: unknown'
 
     return `Mock result. ${assignmentLine}`
+  }
+
+  if (systemPrompt.includes(VERIFY_PHRASE)) {
+    const approved = !prompt.includes('[reject]')
+
+    return JSON.stringify({ approved, reason: approved ? 'Looks good' : 'Mock rejection' })
   }
 
   return `Mock reply: I received "${prompt}"`

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import prisma from '../prismaClient.js'
 import callLLM from '../llm/callLLM.js'
-import { SPECIALTY } from '../constants.js'
+import { SPECIALTY, VERIFY_PHRASE } from '../constants.js'
 
 const subtaskSchema = z.object({
   title: z.string().trim().min(1).max(200),
@@ -66,4 +66,40 @@ export async function createSubtasks(parentTask, subtasks) {
       })
     )
   )
+}
+
+const verdictSchema = z.object({
+  approved: z.boolean(),
+  reason: z.string().trim().max(500)
+})
+
+const VERIFIER_SYSTEM_PROMPT = `You are a ${VERIFY_PHRASE} on a small team. You are given an assignment and the work a colleague produced. Decide whether the work actually does the assignment.
+Reply with ONLY valid JSON in exactly this shape:
+{"approved":true,"reason":"one short sentence"}
+Approve unless the work is empty, off-topic, or clearly incomplete.`
+
+export async function verifyResult(task, result, parentTitle) {
+  // 1. Build the prompt: goal, assignment, details, and the work produced
+  const prompt = `Overall goal: ${parentTitle}\nAssignment: ${task.title}\nDetails: ${task.description ?? 'none'}\nWork produced:\n${result}`
+
+  // 2. Ask the reviewer
+  const reply = await callLLM(prompt, VERIFIER_SYSTEM_PROMPT)
+
+  // 3. Cut out the JSON, parse it, validate it (same steps as decomposeTask)
+  const jsonText = extractJson(reply)
+
+  let parsed
+  try {
+    parsed = JSON.parse(jsonText)
+  } catch (err) {
+    throw new Error(`Verifier returned invalid JSON: ${err.message}`)
+  }
+
+  const verdict = verdictSchema.safeParse(parsed)
+  if (!verdict.success) {
+    throw new Error(`Verifier output failed validation: ${verdict.error.message}`)
+  }
+
+  // 4. Return the verdict ({ approved, reason })
+  return verdict.data
 }
