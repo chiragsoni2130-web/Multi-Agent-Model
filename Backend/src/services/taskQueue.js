@@ -1,5 +1,5 @@
 import prisma from '../prismaClient.js'
-import { TASK_STATUS } from '../constants.js'
+import { TASK_STATUS, SENDER } from '../constants.js'
 import { assertTransition } from './stateMachine.js'
 
 // Moves a task from one status to another, only if it still has the expected status
@@ -13,6 +13,27 @@ export async function transitionTask(taskId, from, to, data = {}) {
   })
 
   return result.count === 1
+}
+
+// Closes a parent and tells the user in chat
+async function closeParent(parentId, status, result) {
+  // 1. Try to close it; only the worker that wins continues
+  const closed = await transitionTask(parentId, TASK_STATUS.IN_PROGRESS, status, { result })
+  if (!closed) {
+    return
+  }
+
+  // 2. Get the parent's title
+  const parent = await prisma.task.findUnique({ where: { id: parentId } })
+
+  // 3. Save the manager's message
+  const label = status === TASK_STATUS.DONE ? 'finished' : 'failed'
+  await prisma.message.create({
+    data: {
+      sender: SENDER.MANAGER,
+      content: `Task "${parent.title}" ${label}.\n\n${result}`
+    }
+  })
 }
 
 export async function finalizeParent(parentId) {
@@ -34,12 +55,12 @@ export async function finalizeParent(parentId) {
   const failedTasks = subtasks.filter((t) => t.status === TASK_STATUS.FAILED)
   if (failedTasks.length > 0) {
     const reason = failedTasks.map((t) => `${t.title}: ${t.result}`).join('\n')
-    await transitionTask(parentId, TASK_STATUS.IN_PROGRESS, TASK_STATUS.FAILED, { result: reason })
+    await closeParent(parentId, TASK_STATUS.FAILED, reason)
     return
   }
 
   const combined = subtasks.map((t) => `${t.title}: ${t.result}`).join('\n')
-  await transitionTask(parentId, TASK_STATUS.IN_PROGRESS, TASK_STATUS.DONE, { result: combined })
+  await closeParent(parentId, TASK_STATUS.DONE, combined)
 }
 
 export async function claimNextTask(agent) {
