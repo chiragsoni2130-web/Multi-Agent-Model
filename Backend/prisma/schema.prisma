@@ -36,6 +36,7 @@ model Task {
   parent       Task?    @relation("TaskSubtasks", fields: [parentId], references: [id])
   subtasks     Task[]   @relation("TaskSubtasks")
   specialty    String?
+  availableAt  DateTime @default(now())
 }
 
 model Message {

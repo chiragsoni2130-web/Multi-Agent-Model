@@ -31,3 +31,6 @@ export const SPECIALTY = {
 }
 
 export const WORKER_PHRASE = 'team member in a small office'
+
+export const MAX_RETRIES = 2
+export const RETRY_BASE_DELAY_MS = 2000

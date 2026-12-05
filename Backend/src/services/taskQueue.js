@@ -47,7 +47,8 @@ export async function claimNextTask(agent) {
     where: {
       status: TASK_STATUS.QUEUED,
       specialty: agent.specialty,
-      parentId: { not: null }
+      parentId: { not: null },
+      availableAt: { lte: new Date() }
     },
     orderBy: { createdAt: 'asc' }
   })
