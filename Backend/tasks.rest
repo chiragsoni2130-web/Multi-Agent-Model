@@ -11,6 +11,14 @@ Content-Type: application/json
   "title": "Write a summary"
 }
 
+### Task that should fail
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Write a blog post [fail]"
+}
+
 ### Empty title (should be 400)
 POST {{baseUrl}}/tasks
 Content-Type: application/json

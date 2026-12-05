@@ -1,6 +1,6 @@
 import prisma from '../prismaClient.js'
 import { ROLE } from '../constants.js'
-import { claimNextTask } from './taskQueue.js'
+import { claimNextTask, finalizeParent } from './taskQueue.js'
 import { runTask } from './worker.js'
 
 const POLL_INTERVAL_MS = 2000
@@ -17,6 +17,7 @@ async function workerLoop(agent) {
       if (task) {
         console.log(`${agent.name} picked task ${task.id}`)
         await runTask(task, agent)
+        await finalizeParent(task.parentId)
       } else {
         await sleep(POLL_INTERVAL_MS)
       }

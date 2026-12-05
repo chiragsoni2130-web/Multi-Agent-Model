@@ -15,6 +15,33 @@ export async function transitionTask(taskId, from, to, data = {}) {
   return result.count === 1
 }
 
+export async function finalizeParent(parentId) {
+  const subtasks = await prisma.task.findMany({
+    where: { parentId: parentId }
+  })
+
+  if (subtasks.length === 0) {
+    return
+  }
+
+  const unfinished = subtasks.some(
+    (t) => t.status === TASK_STATUS.IN_PROGRESS || t.status === TASK_STATUS.QUEUED
+  )
+  if (unfinished) {
+    return
+  }
+
+  const failedTasks = subtasks.filter((t) => t.status === TASK_STATUS.FAILED)
+  if (failedTasks.length > 0) {
+    const reason = failedTasks.map((t) => `${t.title}: ${t.result}`).join('\n')
+    await transitionTask(parentId, TASK_STATUS.IN_PROGRESS, TASK_STATUS.FAILED, { result: reason })
+    return
+  }
+
+  const combined = subtasks.map((t) => `${t.title}: ${t.result}`).join('\n')
+  await transitionTask(parentId, TASK_STATUS.IN_PROGRESS, TASK_STATUS.DONE, { result: combined })
+}
+
 export async function claimNextTask(agent) {
   const candidate = await prisma.task.findFirst({
     where: {
