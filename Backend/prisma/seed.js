@@ -4,8 +4,8 @@ import { ROLE, AGENT_STATUS } from '../src/constants.js'
 const agents = [
   { name: 'Michael', role: ROLE.MANAGER, specialty: null },
   { name: 'Dwight', role: ROLE.WORKER, specialty: 'researcher' },
-  { name: 'Pam', role: ROLE.MANAGER, specialty: 'writer' },
-  { name: 'Jim', role: ROLE.MANAGER, specialty: 'coder' }
+  { name: 'Pam', role: ROLE.WORKER, specialty: 'writer' },
+  { name: 'Jim', role: ROLE.WORKER, specialty: 'coder' }
 ]
 
 async function seed() {
