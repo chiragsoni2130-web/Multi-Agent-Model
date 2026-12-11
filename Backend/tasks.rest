@@ -8,7 +8,7 @@ POST {{baseUrl}}/tasks
 Content-Type: application/json
 
 {
-  "title": "Write a summary"
+  "title": "Write a short blog post about how AI is used in education"
 }
 
 ### Task that should hang

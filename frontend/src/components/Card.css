@@ -1,0 +1,14 @@
+.card {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 12px;
+  width: 160px;
+}
+
+.status-idle {
+  background: #e0e0e0;
+}
+
+.status-working {
+  background: cyan;
+}
