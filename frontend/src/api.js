@@ -21,3 +21,12 @@ export const createTask = (title) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ title })
   })
+
+export const getMessages = () => request('/chat')
+
+export const sendMessage = (message) =>
+  request('/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message })
+  })

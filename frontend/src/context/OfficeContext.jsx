@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import { getAgents, getTasks } from '../api'
+import { getAgents, getMessages, getTasks } from '../api'
 
 const OfficeContext = createContext(null)
 
@@ -10,14 +10,16 @@ export function OfficeProvider({ children }) {
   const [tasks, setTasks] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [messages, setMessages] = useState([])
 
   useEffect(() => {
     // Fetch agents and tasks together and store them
     async function load() {
       try {
-        const [agentsData, tasksData] = await Promise.all([getAgents(), getTasks()])
+        const [agentsData, tasksData, messagesData] = await Promise.all([getAgents(), getTasks(), getMessages()])
         setAgents(agentsData)
         setTasks(tasksData)
+        setMessages(messagesData)
         setError(null)
       } catch (err) {
         setError(err.message)
@@ -35,7 +37,7 @@ export function OfficeProvider({ children }) {
   }, [])
 
   return (
-    <OfficeContext.Provider value={{ agents, setAgents, tasks, setTasks, loading, error }}>
+    <OfficeContext.Provider value={{ agents, setAgents, tasks, setTasks, messages, setMessages, loading, error }}>
       {children}
     </OfficeContext.Provider>
   )
