@@ -1,14 +1,10 @@
 import './App.css'
 import Card from './components/Card'
-
-const agents = [
-  { id: 1, name: 'Michael', role: 'manager', status: 'idle' },
-  { id: 2, name: 'Dwight', role: 'worker', status: 'idle' },
-  { id: 3, name: 'Pam', role: 'worker', status: 'working' },
-  { id: 4, name: 'Jim', role: 'worker', status: 'idle' }
-]
+import { useOffice } from './context/OfficeContext'
 
 function App() {
+  const { agents } = useOffice()
+
   return (
     <div>
       <h1>Multi-Agent Office</h1>
