@@ -1,20 +1,41 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, useEffect } from 'react'
+import { getAgents, getTasks } from '../api'
 
 const OfficeContext = createContext(null)
 
-export function OfficeProvider({ children }) {
-  // Move your dummy agents array here, as the starting value
+const POLL_INTERVAL_MS = 2000
 
-  const [agents, setAgents] = useState([
-    { id: 1, name: 'Michael', role: 'manager', status: 'idle' },
-    { id: 2, name: 'Dwight', role: 'worker', status: 'idle' },
-    { id: 3, name: 'Pam', role: 'worker', status: 'working' },
-    { id: 4, name: 'Jim', role: 'worker', status: 'idle' }
-  ])
+export function OfficeProvider({ children }) {
+  const [agents, setAgents] = useState([])
   const [tasks, setTasks] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    // Fetch agents and tasks together and store them
+    async function load() {
+      try {
+        const [agentsData, tasksData] = await Promise.all([getAgents(), getTasks()])
+        setAgents(agentsData)
+        setTasks(tasksData)
+        setError(null)
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    // Load once now, then keep refreshing
+    load()
+    const timer = setInterval(load, POLL_INTERVAL_MS)
+
+    // Cleanup: stop polling when the provider goes away
+    return () => clearInterval(timer)
+  }, [])
 
   return (
-    <OfficeContext.Provider value={{ agents, setAgents, tasks, setTasks }}>
+    <OfficeContext.Provider value={{ agents, setAgents, tasks, setTasks, loading, error }}>
       {children}
     </OfficeContext.Provider>
   )
