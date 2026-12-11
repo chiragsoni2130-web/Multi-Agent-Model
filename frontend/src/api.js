@@ -14,3 +14,10 @@ async function request(path, options) {
 
 export const getAgents = () => request('/agents')
 export const getTasks = () => request('/tasks')
+
+export const createTask = (title) =>
+  request('/tasks', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title })
+  })

@@ -2,3 +2,49 @@
   display: flex;
   gap: 16px;
 }
+
+.layout {
+  display: flex;
+  gap: 24px;
+}
+
+.main {
+  flex: 1;
+}
+
+.side-panel {
+  width: 360px;
+}
+
+.task {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 12px;
+}
+
+.subtask {
+  margin: 6px 0 0 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.task-result {
+  white-space: pre-wrap;
+}
+
+.status-queued {
+  background: #e0e0e0;
+}
+
+.status-in_progress {
+  background: #fff3cd;
+}
+
+.status-done {
+  background: #d4edda;
+}
+
+.status-failed {
+  background: #f8d7da;
+}
