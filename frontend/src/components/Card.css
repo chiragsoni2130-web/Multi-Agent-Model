@@ -12,3 +12,8 @@
 .status-working {
   background: cyan;
 }
+
+.card small {
+  display: block;
+  margin-top: 6px;
+}
